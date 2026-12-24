@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find your home with Turner | Auburn, Opelika and East Alabama</title>
+<meta name="description" content="Buy or sell a home in Auburn, Opelika and East Alabama with Chris Turner, REALTOR, eXp Realty. Home search, mortgage calculator and guides.">
+<meta property="og:title" content="With Turner"><meta property="og:description" content="Your key to home in Auburn, Opelika and East Alabama."><meta property="og:url" content="https://withturner.com/">
+<link rel="icon" type="image/svg+xml" href="image/icon.svg">
+<link rel="apple-touch-icon" href="image/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--deep:#0E2B2A;--mid:#17413E;--act:#14514A;--amber:#F2B04E;--pale:#EAF0EC;--ink:#10231F;--soft:#45554F}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;margin:0;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(32px,4vw,48px);line-height:1.05;letter-spacing:-.025em}
+p,ol,ul{margin:0}a{color:var(--act)}a:hover{color:#0B322E}
+:focus-visible{outline:3px solid #E9A13B;outline-offset:2px}[hidden]{display:none!important}
+.w{width:100%;max-width:1200px;margin:0 auto;padding-inline:clamp(18px,3vw,24px)}
+.dark{background:var(--deep);color:#fff}.pale{background:var(--pale)}.soft{color:var(--soft)}
+.dark .soft,.pay .soft{color:#CFE0DA}.dark a{color:var(--amber)}.dark a:hover{color:#FFD08A}
+header .w{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center;justify-content:space-between;padding-block:14px}
+.dark .brand{display:flex;gap:12px;align-items:center;color:#fff;text-decoration:none;font:800 25px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;min-height:44px}
+nav{display:flex;flex-wrap:wrap;gap:0 24px;font-weight:600;font-size:16px}nav a{padding:11px 0;text-decoration:none}.dark nav a:not(.login){color:#fff}
+.hero{position:relative;overflow:hidden;background:var(--mid);color:#fff}.street{position:absolute;inset:0;width:100%;height:100%}
+.hero .w{position:relative;padding-block:64px 350px;display:grid;gap:20px;justify-items:start}
+h1{max-width:9em;font-weight:800;font-size:clamp(46px,7vw,88px);line-height:.98;letter-spacing:-.035em}
+.hero p.lead{font-size:20px;max-width:36em;color:#E4EDE9}
+.finder{background:#fff;color:var(--ink);border-radius:14px;padding:20px;width:100%;max-width:1020px;display:grid;gap:14px}
+.finder form{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1.15fr;gap:14px;align-items:end}
+.sm{font-size:15px}.link{background:none;border:0;padding:10px 0;font:inherit;font-weight:700;color:var(--act);text-decoration:underline;cursor:pointer}.value{display:block;width:100%;height:160px;border:0}
+label{display:grid;gap:6px;font-weight:600;font-size:15px;align-content:start}
+input,select,textarea{font:500 16px/1.3 Figtree,sans-serif;color:var(--ink);width:100%;min-height:48px;padding:11px 13px;border:1px solid #75837F;border-radius:8px;background:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 24px;border:0;border-radius:8px;background:var(--amber);color:var(--ink);font:700 17px Figtree,sans-serif;text-decoration:none;cursor:pointer}.btn:hover{background:#FFC56C;color:var(--ink)}
+.btn.go{background:var(--act);color:#fff}.btn.go:hover{background:#0B3B36;color:#fff}.btn:disabled{opacity:.6}
+.quick .w{padding-block:32px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}.quick h2{font-size:24px;font-weight:700;letter-spacing:0}
+.chips{display:flex;flex-wrap:wrap;gap:10px}.chip{display:inline-flex;align-items:center;text-decoration:none;min-height:44px;padding:8px 18px;border:1px solid var(--act);border-radius:99px;background:#fff;color:var(--act);font:600 16px Figtree,sans-serif;cursor:pointer}.chip:hover{background:var(--act);color:#fff}
+.sec{padding-block:clamp(48px,6vw,72px)}.stack{display:grid;gap:26px}.head{display:grid;gap:10px;max-width:42em}
+.calc{display:grid;grid-template-columns:1.35fr 1fr;gap:28px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;align-content:start}
+.pay{background:var(--deep);color:#fff;border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:16px}
+.big{font:800 clamp(48px,6vw,68px)/1.1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;color:var(--amber)}
+dl{margin:0;display:grid;gap:10px}dl div{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #355653;padding-top:10px}dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px}.two>div{display:flex;flex-direction:column;gap:20px;align-items:flex-start}
+ol{padding-left:26px;display:grid;gap:14px}
+.box{background:#fff;color:var(--ink);border-radius:14px;padding:clamp(18px,3vw,26px);display:grid;gap:14px;width:100%}
+.guides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;align-items:start}
+details{border-top:3px solid var(--act);padding-block:4px 14px}summary{cursor:pointer;font:700 22px/1.3 'Bricolage Grotesque',sans-serif;padding:12px 0}details ul{padding-left:22px;display:grid;gap:8px;padding-bottom:10px}
+.tel{font:700 30px/1.3 'Bricolage Grotesque',sans-serif;display:inline-block;padding:6px 0}
+.rule{border-top:1px solid #355653;padding-top:20px;display:grid;gap:6px;width:100%}.rule a{font-weight:700;padding:8px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hp{position:absolute;left:-9999px}
+footer{background:#0B2221;color:#CFE0DA;font-size:15px}footer .w{padding-block:24px;display:grid;gap:4px}
+#note{font-weight:600}
+@media(max-width:860px){.calc,.two,.guides{grid-template-columns:minmax(0,1fr)}.two{gap:48px}.finder form{grid-template-columns:1fr 1fr}.finder .btn{grid-column:1/-1}.hero .w{padding-block:44px 250px}nav{gap:0 18px}}
+@media(max-width:480px){.fields,.pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="dark"><div class="w"><a class="brand" href="#top"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><path d="M3 16 17 4l14 12v15H3z" fill="#F2B04E"/><circle cx="17" cy="17" r="3.6" fill="#0E2B2A"/><path d="M15.4 19h3.2l1.2 7h-5.6z" fill="#0E2B2A"/></svg>With Turner</a>
+<nav aria-label="Main"><a href="#search">Find a home</a><a href="#mortgage">Mortgage</a><a href="#buy">Buy</a><a href="#sell">Sell</a><a href="#resources">Resources</a></nav></div></header>
+
+<main>
+<section id="top" class="hero"><svg aria-hidden="true" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMax slice" class="street">
+<rect width="1440" height="640" fill="#17413E"/><rect y="330" width="1440" height="310" fill="#1F524D"/><circle cx="1130" cy="150" r="46" fill="#F6D9A4"/>
+<path d="M0 430q180-70 360-24t380-22 340 14 360-28v270H0z" fill="#143936"/>
+<g fill="#0F2F2D"><circle cx="70" cy="452" r="62"/><rect x="64" y="480" width="12" height="90"/><circle cx="1392" cy="440" r="74"/><rect x="1385" y="480" width="14" height="90"/><circle cx="742" cy="478" r="46"/><rect x="737" y="500" width="10" height="70"/></g>
+<path d="M120 470 238 384l118 86z" fill="#0B2221"/><path d="M142 466h192v104H142z" fill="#D9E2DC"/><path d="M216 500h40v70h-40z" fill="#8C3B2A"/><path d="M160 492h36v36h-36zM276 492h36v36h-36z" fill="#F6C36B"/>
+<path d="M424 452 580 350l156 102z" fill="#0B2221"/><path d="M452 446h256v124H452z" fill="#B9573F"/><path d="M430 500h300v10H430z" fill="#F4F1EA"/><path d="M446 510h8v60h-8zM544 510h8v60h-8zM608 510h8v60h-8zM706 510h8v60h-8z" fill="#F4F1EA"/><path d="M560 516h40v54h-40z" fill="#0E2B2A"/><path d="M478 460h48v28h-48zM556 460h48v28h-48zM634 460h48v28h-48zM478 520h48v34h-48zM634 520h48v34h-48z" fill="#F6C36B"/>
+<path d="M800 418h330l-40-76H840z" fill="#0B2221"/><path d="M822 418h286v152H822z" fill="#EDF1EC"/><path d="M822 480h110v90H822z" fill="#C7D2CB"/><path d="M834 494h86v76h-86z" fill="#5D7A73"/><path d="M834 512h86v3h-86zm0 19h86v3h-86zm0 19h86v3h-86z" fill="#EDF1EC"/><path d="M986 498h44v72h-44z" fill="#14514A"/><path d="M846 436h44v30h-44zM960 436h44v30h-44zM1050 436h40v30h-40zM1048 502h44v44h-44zM944 502h28v44h-28z" fill="#F6C36B"/>
+<path d="M1180 476 1272 396l92 80z" fill="#0B2221"/><path d="M1198 470h148v100h-148z" fill="#E3B872"/><path d="M1254 504h36v66h-36z" fill="#0E2B2A"/><path d="M1212 492h28v32h-28zM1304 492h28v32h-28z" fill="#FBE3B4"/>
+<rect y="570" width="1440" height="70" fill="#0B2221"/><path d="M0 604h1440" stroke="#4B6B66" stroke-width="3" stroke-dasharray="34 26"/>
+</svg>
+<div class="w"><h1>Find your home with Turner</h1>
+<p class="lead">Your key to home in Auburn, Opelika and East Alabama. Search homes, run the numbers, and call when you're ready.</p>
+<div id="search" class="finder">
+<form id="find"><label>Where<select id="s-where"><option value="Auburn">Auburn</option><option value="Opelika">Opelika</option><option value="">All areas</option></select></label>
+<label>Type<select id="s-type"><option value="1">House</option><option value="3,15">Multi-family</option><option value="5,18">Land</option></select></label>
+<label>Price up to<select id="s-price"><option value="100000000">Any price</option><option value="200000">$200,000</option><option value="250000">$250,000</option><option value="300000">$300,000</option><option value="350000">$350,000</option><option value="400000">$400,000</option><option value="500000">$500,000</option><option value="750000">$750,000</option><option value="1000000">$1,000,000</option></select></label>
+<label>Bedrooms<select id="s-beds"><option value="0">Any</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option></select></label>
+<a class="btn" id="go" href="https://christopherturner.exprealty.com/" target="_blank" rel="noopener">Search homes</a></form>
+<p class="sm soft">Results open on Chris's eXp Realty home search. Rather have matches sent to you? <button type="button" class="link" id="s-ask">Ask Chris</button></p>
+</div></div></section>
+
+<section class="pale quick"><div class="w"><h2>Looking for</h2><div class="chips"><a class="chip" target="_blank" rel="noopener" data-opt="new" href="https://christopherturner.exprealty.com/">Just listed</a><a class="chip" target="_blank" rel="noopener" data-opt="newconstruction" href="https://christopherturner.exprealty.com/">New construction</a><a class="chip" target="_blank" rel="noopener" data-opt="reduced" href="https://christopherturner.exprealty.com/">Price reduced</a><a class="chip" target="_blank" rel="noopener" data-opt="openhouses" href="https://christopherturner.exprealty.com/">Open houses</a><a class="chip" target="_blank" rel="noopener" data-opt="land" href="https://christopherturner.exprealty.com/">Land</a></div></div></section>
+
+<section id="mortgage"><div class="w sec stack"><div class="head"><h2>Run the numbers with Turner</h2><p class="soft">See what a home could cost a month. Change any number. The starting figures are examples, so put in the rate your lender quotes you.</p></div>
+<div class="calc"><div class="fields">
+<label>Home price ($)<input id="c-price" inputmode="decimal" value="300,000"></label><label>Down payment (%)<input id="c-down" inputmode="decimal" value="5"></label>
+<label>Interest rate (%)<input id="c-rate" inputmode="decimal" value="6.5"></label><label>Loan length<select id="c-years"><option value="30">30 years</option><option value="20">20 years</option><option value="15">15 years</option></select></label>
+<label>Property tax a year ($)<input id="c-tax" inputmode="decimal" value="1,500"></label><label>Home insurance a year ($)<input id="c-ins" inputmode="decimal" value="1,800"></label>
+<label>HOA a month ($)<input id="c-hoa" inputmode="decimal" value="0"></label><label>Mortgage insurance a month ($)<input id="c-pmi" inputmode="decimal" value="0"></label></div>
+<div class="pay"><div><div class="soft" style="font-weight:600">Estimated monthly payment</div><output class="big" id="c-total" for="c-price c-down c-rate c-years c-tax c-ins c-hoa c-pmi"></output></div><dl id="c-lines"></dl>
+<p class="sm soft" style="margin-top:auto">An estimate, not a loan offer. Your lender sets the real numbers. A smaller down payment often adds mortgage insurance.</p></div></div></div></section>
+
+<section class="pale"><div class="w sec two">
+<div id="buy"><h2>Buy with Turner</h2><ol><li><b>Know your number.</b> Talk to a lender and get pre-approved.</li><li><b>Build your list.</b> Search homes and get alerts.</li><li><b>Go see them.</b> Tour with Chris and compare what you find.</li><li><b>Make the offer.</b> Price, terms and contingencies, explained first.</li><li><b>Inspect, appraise, close.</b> One checklist from contract to keys.</li></ol><button type="button" class="btn go" data-topic="Buy a home">Start buying</button></div>
+<div id="sell"><h2>Sell with Turner</h2><p>Start with what it's worth. Get an instant estimate, then Chris follows up with a look at recent sales nearby.</p>
+<div class="box"><iframe class="value" title="Home value estimate" src="https://christopherturner.exprealty.com/sellembed.php"></iframe><p class="sm soft">Box not loading? <a href="https://christopherturner.exprealty.com/seller/valuation/" target="_blank" rel="noopener">Open the home value page</a></p></div>
+<button type="button" class="btn go" data-topic="Sell a home">Start selling</button><p>After that: get it ready, price it, show it, choose the right offer and close.</p></div></div></section>
+
+<section id="resources"><div class="w sec stack"><h2>Get ready with Turner</h2><div class="guides"><details><summary>First-time buyer guide</summary><ul><li>Pull your credit reports and fix mistakes before a lender sees them.</li><li>Set a monthly payment you can live with. The calculator above helps.</li><li>Save for more than the down payment: closing costs, inspection, moving, and a cushion for repairs.</li><li>Get pre-approved, and compare more than one lender.</li><li>Hold off on new cars, cards and big purchases until after closing. They can change your approval.</li></ul></details><details><summary>Down payment help</summary><ul><li>Ask your lender which loan types you may fit: conventional, FHA, VA or USDA. Each has its own down payment rules.</li><li>Ask about <a href="https://www.ahfa.com/programs/homeownership/available-programs/step-up">Step Up</a>, the Alabama Housing Finance Authority down payment program. It runs through participating lenders and has income and credit rules.</li><li>Ask if the help is a grant, a second loan or a forgivable loan. The answer changes your payment.</li><li>If family is helping, tell your lender early. Gift money needs paperwork.</li></ul></details><details><summary>New construction</summary><ul><li>Read the builder's contract before you sign. It is usually not the same form used for a resale home.</li><li>Get allowances, upgrades and the finish date in writing.</li><li>Hire your own inspector. Before the walls are closed and again before closing are good times.</li><li>Ask what the warranty covers, for how long, and who you call.</li><li>Walk the house before closing and write down everything left to fix.</li></ul></details><details><summary>Closing costs</summary><ul><li>Buyers commonly see lender fees, appraisal, title work, prepaid taxes and insurance, and recording fees.</li><li>Sellers commonly see title and closing fees, agreed brokerage fees, prorated taxes and any payoff on the home.</li><li>Who pays what can be negotiated in the offer.</li><li>Your lender must send a Closing Disclosure at least three business days before you close. Compare it with your Loan Estimate.</li><li>Call a phone number you already trust before you wire money. Fake wiring emails are common.</li></ul></details><details><summary>Inspection checklist</summary><ul><li>Roof, gutters and any stains on ceilings.</li><li>Foundation, crawl space, drainage and grading.</li><li>Heating and air: age, last service, and whether it keeps up.</li><li>Electrical panel, outlets and water heater.</li><li>Plumbing leaks, water pressure, and septic or sewer.</li><li>Termites and other pests. Ask about a bond.</li><li>Then decide what to ask for: repairs, a credit, a price change, or nothing.</li></ul></details><details><summary>Getting ready to sell</summary><ul><li>Fix what a buyer sees or an inspector will write up: leaks, broken fixtures, loose rails.</li><li>Clean, clear out and let in light before the photos.</li><li>Paint and yard work usually go further than a big remodel.</li><li>Gather utility bills, warranties, survey, HOA papers and repair receipts.</li><li>Decide your walk-away price before the first offer arrives.</li></ul></details></div></div></section>
+
+<section id="contact" class="dark"><div class="w sec two"><div><h2>Talk with Turner</h2><div><p style="font-size:20px;font-weight:700">Chris Turner</p><p>REALTOR® and Realtist</p><p>eXp Realty, LLC</p><a class="tel" href="tel:+16784624969">678-462-4969</a></div></div>
+<form id="talk" class="box"><div class="pair"><label>Name<input id="f-name" autocomplete="name" required maxlength="120"></label><label>Phone (optional)<input id="f-phone" type="tel" autocomplete="tel" maxlength="40"></label></div>
+<label>Email<input id="f-email" type="email" autocomplete="email" required maxlength="200"></label>
+<label>I want to<select id="f-topic"><option>Buy a home</option><option>Sell a home</option><option>Buy and sell</option><option>Ask a question</option></select></label>
+<label>Message<textarea id="f-msg" rows="4" required maxlength="4000"></textarea></label>
+<label class="hp" aria-hidden="true">Leave empty<input id="f-hp" tabindex="-1" autocomplete="off"></label>
+<button class="btn" id="send">Send to Chris</button><p id="note" role="status" hidden></p></form></div></section>
+</main>
+<footer><div class="w"><p>With Turner · Chris Turner, REALTOR® · <span style="white-space:nowrap">678-462-4969</span></p><p>Real estate brokerage services provided through eXp Realty, LLC · Equal Housing Opportunity</p><p>© <span id="year">2026</span> With Turner</p></div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+$('year').textContent = new Date().getFullYear();
+
+/* ---------- payment ---------- */
+const num = i => parseFloat($(i).value.replace(/[^0-9.]/g, '')) || 0, usd = n => '$' + Math.round(n).toLocaleString('en-US');
+const pay = () => {
+  const loan = num('c-price') * (1 - Math.min(100, num('c-down')) / 100), r = num('c-rate') / 1200, k = num('c-years') * 12;
+  const pi = r ? loan * r / (1 - Math.pow(1 + r, -k)) : loan / k, tax = num('c-tax') / 12, ins = num('c-ins') / 12, more = num('c-hoa') + num('c-pmi');
+  $('c-total').textContent = usd(pi + tax + ins + more);
+  $('c-lines').innerHTML = [['Loan amount', loan], ['Principal and interest', pi], ['Property tax', tax], ['Home insurance', ins], ['HOA and mortgage insurance', more]].map(([n, v]) => `<div><dt>${n}</dt><dd>${usd(v)}</dd></div>`).join('');
+};
+document.querySelectorAll('[id^="c-"]').forEach(e => e.addEventListener('input', pay)); pay();
+
+/* ---------- every request ends at the contact form ---------- */
+const ask = (topic, text) => { $('f-topic').value = topic; if (text) $('f-msg').value = text; $('note').hidden = true; $('contact').scrollIntoView(); $('f-name').focus({ preventScroll: true }); };
+const text = i => $(i).selectedOptions[0].text;
+$('s-ask').addEventListener('click', () => ask('Buy a home', 'Please send me homes that match: ' + [text('s-where'), text('s-type').toLowerCase(), $('s-price').value !== '100000000' && 'up to ' + text('s-price'), $('s-beds').value !== '0' && text('s-beds') + ' bedrooms'].filter(Boolean).join(', ') + '.'));
+document.querySelectorAll('[data-topic]').forEach(b => b.addEventListener('click', () => ask(b.dataset.topic)));
+
+/* ---------- home search: links into Chris's BoldTrail site ---------- */
+const search = opt => {
+  const land = opt === 'land' || $('s-type').value === '5,18', q = new URLSearchParams({ advanced: 1 });
+  (opt === 'land' ? '5,18' : $('s-type').value).split(',').forEach(t => q.append('types[]', t));
+  if ($('s-where').value) q.append('areas[]', `city:${$('s-where').value}:AL`);
+  q.append('beds', land ? 0 : $('s-beds').value); q.append('baths', 0); q.append('min', 0); q.append('max', $('s-price').value);
+  if (opt && opt !== 'land') q.append('options[]', opt);
+  q.append('rtype', 'grid');
+  return 'https://christopherturner.exprealty.com/index.php?' + q;
+};
+const links = () => { $('go').href = search(); document.querySelectorAll('[data-opt]').forEach(a => a.href = search(a.dataset.opt)); };
+$('find').addEventListener('change', links); links();
+$('find').addEventListener('submit', e => e.preventDefault());
+
+const API = 'https://uqkycimmzuooavqpkzho.supabase.co/rest/v1/', KEY = 'sb_publishable_qhoLJb5qPeJuD41IHe5RPQ_vJ41Vblz';
+$('talk').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = i => $(i).value.trim(), say = t => { $('note').textContent = t; $('note').hidden = false; };
+  $('send').disabled = true;
+  try {
+    if (!v('f-hp')) {
+      const r = await fetch(API + 'rpc/site_inquire', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY },
+        body: JSON.stringify({ p_topic: 'With Turner: ' + v('f-topic'), p_name: v('f-name'), p_org: '', p_email: v('f-email'), p_phone: v('f-phone'), p_message: v('f-msg') }) });
+      if (r.status === 400) { say((await r.json()).message || 'Please check the form and try again.'); return; }
+      if (!r.ok) throw 0;
+    }
+    e.target.reset(); say('Sent. Chris will get back to you.');
+  } catch { say('That did not go through. Please call or text 678-462-4969.'); }
+  finally { $('send').disabled = false; }
+});
+}
+</script>
+</body>
+</html>
