@@ -173,16 +173,17 @@ const sentHome = h => {
     <p class="small">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">The link you sent</a> · ` : ''}<button class="lnk" data-unsend="${esc(h.id)}" aria-label="Remove ${esc(h.address)}">Remove</button></p></div></li>`;
 };
 const sentLi = h => { const u = web(h.url); return `<li><div><h3>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(h.address || 'Home from your link')}</a>` : esc(h.address)}</h3><p class="small soft">You sent this ${fmt(h.at, { month: 'short', day: 'numeric' })}</p></div><button class="lnk" data-unsend="${esc(h.id)}" aria-label="Remove ${esc(h.address || 'home from your link')}">Remove</button></li>`; };
-/* Any Alabama home: look on Zillow or Realtor.com, then bring the link back. An address with a street number opens on Zillow only, since Realtor.com has no address link. */
+/* Any Alabama home: look on Zillow or Realtor.com, then bring the link back. Zillow opens one address. The other two open its city; Homes.com cannot open a bare ZIP. */
 const lookup = (q, site) => {
   q = q.trim().replace(/\s+/g, ' ').replace(/,?\s*\b(al|alabama)\b\.?/i, ''); if (!q) return '';
   const zip = q.match(/^\d{5}$/), at = zip ? q : `${q}, AL`;
   if (site === 'zillow') return `https://www.zillow.com/homes/${encodeURIComponent(at.replace(/ /g, '-'))}_rb/`;
   const city = zip ? '' : /^\d+\s/.test(q) ? (q.match(/,\s*([a-z .']+)/i)?.[1] || '').trim() : q;
+  if (site === 'homes') return city ? `https://www.homes.com/${encodeURIComponent(city.toLowerCase().replace(/[.']/g, '').replace(/ /g, '-'))}-al/` : '';
   return zip ? `https://www.realtor.com/realestateandhomes-search/${q}` : city ? `https://www.realtor.com/realestateandhomes-search/${encodeURIComponent(city.replace(/ /g, '-'))}_AL` : '';
 };
-const anyHome = () => `<div class="any" style="margin-bottom:34px"><h2 style="margin-bottom:6px">Find any home in Alabama</h2><p class="soft" style="margin-bottom:14px">Look it up, then paste the link here. Chris takes it from there.</p>
-  <form id="any"><label for="any-q">City, ZIP code or address</label><input id="any-q" value="${esc(V.any)}" placeholder="Huntsville" maxlength="150" required><div class="chips" style="margin-top:10px"><button class="btn" value="zillow">Look on Zillow</button><button class="btn line" value="realtor">Look on Realtor.com</button></div></form>
+const anyHome = () => `<div class="any" style="margin-bottom:34px"><h2 style="margin-bottom:6px">Find any home in Alabama</h2><p class="soft" style="margin-bottom:14px">See one you like? Copy its link and add it here. Skip the contact button on those sites, because it can go to another agent.</p>
+  <form id="any"><label for="any-q">City, ZIP code or address</label><input id="any-q" value="${esc(V.any)}" placeholder="Huntsville" maxlength="150" required><div class="chips" style="margin-top:10px"><button class="btn" value="zillow">Zillow</button><button class="btn line" value="realtor">Realtor.com</button><button class="btn line" value="homes">Homes.com</button></div></form>
   <form id="bring" style="margin-top:20px"><label for="bring-u">Listing link or address</label><div class="say"><input id="bring-u" maxlength="1000" placeholder="Paste it here" required><button class="btn">Add</button></div></form></div>`;
 const sentBox = () => { const a = D.sent.filter(h => h.mls), b = D.sent.filter(h => !h.mls); return `<div style="margin-bottom:34px"><h2 style="margin-bottom:12px">Homes you sent Chris</h2>${D.sent.length ? (a.length ? `<ul class="homes">${a.map(sentHome).join('')}</ul>` : '') + (b.length ? `<ul class="res"${a.length ? ' style="margin-top:22px"' : ''}>${b.map(sentLi).join('')}</ul>` : '') : '<p class="soft">Send an address or a listing link in <a href="#chat">Chat</a>, and it shows up here.</p>'}</div>${anyHome()}`; };
 
@@ -252,7 +253,7 @@ async function find(page) {
 }
 $('#main').addEventListener('input', e => { if (e.target.id === 'say-t') V.draft = e.target.value; else if (e.target.id === 'any-q') V.any = e.target.value; });
 $('#main').addEventListener('submit', async e => {
-  if (e.target.id === 'any') { e.preventDefault(); const u = lookup($('#any-q').value, e.submitter?.value || 'zillow'); if (u) open(u, '_blank', 'noopener'); else toast('Add the city after the address, or use Zillow'); return; }
+  if (e.target.id === 'any') { e.preventDefault(); const u = lookup($('#any-q').value, e.submitter?.value || 'zillow'); if (u) open(u, '_blank', 'noopener'); else toast('That site needs a city. Add it, or use Zillow'); return; }
   if (e.target.id === 'bring') {
     e.preventDefault(); const b = $('button', e.target), body = $('#bring-u').value.trim(); if (!body || b.disabled) return; b.disabled = true;
     await act('port_say', { p_body: body }, async r => { D = await rpc('port_home', { p_token: token.get() }) || D; show(true); toast(r.added.length ? 'Added. Chris can see it now.' : 'Sent to Chris in chat. No new home was found in it.'); });
