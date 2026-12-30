@@ -99,12 +99,12 @@ const fmt = (d, o) => new Date(d).toLocaleString('en-US', { timeZone: TZ, ...o }
 const ymd = d => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
 const monthName = m => new Date(m + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const KIND = { showing: 'Showing', inspection: 'Inspection', closing: 'Closing', event: 'Event' };
-let D = null, V = { homes: 'months', month: '', cal: '', day: '', found: null, q: {}, chat: null, draft: '', any: '' }, tt;
+let D = null, V = { homes: 'months', month: '', cal: '', day: '', found: null, q: {}, chat: null, draft: '', any: '', rent: {} }, tt;
 const toast = m => { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3500); };
 
 /* ---------- sign-in ---------- */
 function gate(msg) {
-  D = null; V.chat = null; V.draft = V.any = ''; $('#tabs').hidden = $('#out').hidden = $('#mls').hidden = true; 
+  D = null; V.chat = null; V.draft = V.any = ''; V.rent = {}; $('#tabs').hidden = $('#out').hidden = $('#mls').hidden = true; 
   $('#main').innerHTML = `<div class="wrap gate"><h1>Client sign-in</h1><p class="soft">Enter the email Chris has for you, and we'll send you a link. There is no password.</p>
     ${msg ? `<p class="err" role="alert">${esc(msg)}</p>` : ''}
     <form id="ask"><label>Email<input type="email" id="g-email" autocomplete="email" required></label><button class="btn">Email me a link</button></form>
@@ -199,7 +199,12 @@ const his = () => {
 const anyHome = () => `<div class="any" style="margin-bottom:34px"><h2 style="margin-bottom:6px">Find any home in Alabama</h2><p class="soft" style="margin-bottom:14px">See one you like? Copy its link and add it here. Skip the contact button on those sites, because it can go to another agent.</p>
   <form id="any"><label for="any-q">City, ZIP code or address</label><input id="any-q" value="${esc(V.any || places()[0])}" placeholder="Huntsville" maxlength="150" required><div class="chips" style="margin-top:10px"><button class="btn" value="zillow">Zillow</button><button class="btn line" value="realtor">Realtor.com</button><button class="btn line" value="homes">Homes.com</button></div></form>
   <form id="bring" style="margin-top:20px"><label for="bring-u">Listing link or address</label><div class="say"><input id="bring-u" maxlength="1000" placeholder="Paste it here" required><button class="btn">Add</button></div></form></div>`;
-const sentBox = () => { const a = D.sent.filter(h => h.mls), b = D.sent.filter(h => !h.mls); return `<div style="margin-bottom:34px"><h2 style="margin-bottom:12px">Homes you sent Chris</h2>${D.sent.length ? (a.length ? `<ul class="homes">${a.map(sentHome).join('')}</ul>` : '') + (b.length ? `<ul class="res"${a.length ? ' style="margin-top:22px"' : ''}>${b.map(sentLi).join('')}</ul>` : '') : '<p class="soft">Send an address or a listing link in <a href="#chat">Chat</a>, and it shows up here.</p>'}</div>${anyHome()}`; };
+/* Homes for rent, for clients Chris allows. Prices and bedrooms can change freely; only a new place asks for fresh rentals. */
+const rentLi = h => `<li><div><h3>${money(h.price)} a month</h3><p>${esc(h.address)}, ${esc(h.city)} ${esc(h.zip)}</p><p class="small soft">${esc([h.beds === 0 ? 'Studio' : h.beds && +h.beds + ' bed', h.baths && +h.baths + ' bath', h.sqft && Number(h.sqft).toLocaleString('en-US') + ' sq ft', h.office && 'Listed by ' + h.office].filter(Boolean).join(' · '))}</p></div><button class="btn line" data-askrent="${esc(`${h.address}, ${h.city}, ${money(h.price)} a month`)}" aria-label="Ask Chris about ${esc(h.address)}">Ask Chris</button></li>`;
+const rentBox = () => { const q = V.rent.q || {}, f = V.rent.found; return `<div class="any" id="rentals" style="margin-bottom:34px"><h2 style="margin-bottom:6px">Homes for rent</h2><p class="soft" style="margin-bottom:14px">Pick a place, and tap Ask Chris on any you like.</p>
+  <form id="rent" class="box"><label class="full">City, ZIP code or county<input id="r-place" value="${esc(q.place ?? places()[0])}" placeholder="Auburn" maxlength="100" required></label><label>Highest rent<input id="r-max" inputmode="numeric" value="${q.max ? money(q.max) : ''}" placeholder="No maximum"></label><label>Bedrooms<select id="r-beds"><option value="">Any</option>${[1, 2, 3, 4, 5].map(n => `<option value="${n}" ${q.beds === n ? 'selected' : ''}>${n}+</option>`).join('')}</select></label><button class="btn">Search rentals</button></form>
+  ${f ? `<div aria-live="polite" style="margin-top:18px"><p><b>${f.total} rental${f.total === 1 ? '' : 's'}</b> in ${esc(f.place)}</p>${f.homes.length ? `<ul class="res" style="margin-top:12px">${f.homes.map(rentLi).join('')}</ul>` : '<p class="soft">Nothing fits right now. Try a higher rent or fewer bedrooms.</p>'}<p class="small soft" style="margin-top:12px">${f.total > f.homes.length ? `Showing the ${f.homes.length} lowest prices. ` : ''}Checked ${fmt(f.at, { month: 'short', day: 'numeric' })}. Rentals from RentCast. Ask Chris if one is still open.</p></div>` : ''}</div>`; };
+const sentBox = () => { const a = D.sent.filter(h => h.mls), b = D.sent.filter(h => !h.mls); return `<div style="margin-bottom:34px"><h2 style="margin-bottom:12px">Homes you sent Chris</h2>${D.sent.length ? (a.length ? `<ul class="homes">${a.map(sentHome).join('')}</ul>` : '') + (b.length ? `<ul class="res"${a.length ? ' style="margin-top:22px"' : ''}>${b.map(sentLi).join('')}</ul>` : '') : '<p class="soft">Send an address or a listing link in <a href="#chat">Chat</a>, and it shows up here.</p>'}</div>${anyHome()}${D.rentals ? rentBox() : ''}`; };
 
 /* ---------- pages ---------- */
 const PAGES = {
@@ -280,6 +285,13 @@ $('#main').addEventListener('submit', async e => {
     await act('port_say', { p_body: body }, async r => { t.value = V.draft = ''; await chat(); if (r.added.length) { D = await rpc('port_home', { p_token: token.get() }) || D; toast(r.added.length > 1 ? 'Added to your Homes list' : `Added to your Homes list: ${/^http/i.test(r.added[0]) ? 'your link' : r.added[0]}`); } });
     b.disabled = false; return;
   }
+  if (e.target.id === 'rent') {
+    e.preventDefault(); const b = $('button', e.target); if (b.disabled) return; b.disabled = true;
+    const q = { place: $('#r-place').value.trim(), max: Number($('#r-max').value.replace(/[^\d]/g, '')) || null, beds: Number($('#r-beds').value) || null };
+    try { V.rent = { q, found: await portal({ op: 'rents', token: token.get(), ...q }) }; show(true); }
+    catch (x) { b.disabled = false; if (/sign in again/i.test(x.message)) { token.set(''); gate(x.message + '.'); } else toast(x.message); }
+    return;
+  }
   if (e.target.id !== 'find') return; e.preventDefault();
   const n = i => Number($(i).value) || null, areas = $('#q-areas').value.split(',').map(s => s.trim()).filter(Boolean), t = $('#q-type').value;
   V.q = { areas, price_min: n('#q-min'), price_max: n('#q-max'), beds: n('#q-beds'), baths: n('#q-baths'), types: t ? [t] : [] };
@@ -290,6 +302,7 @@ $('#main').addEventListener('submit', async e => {
 $('#main').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if ('save' in d) { b.disabled = true; await act('port_save', { p_listing: d.save, p_on: !!d.on }, refresh); b.disabled = false; }
+  else if (d.askrent) { V.draft = [V.draft.trim(), `Is this rental still open? ${d.askrent}`].filter(Boolean).join('\n'); location.hash = '#chat'; }
   else if (d.unsend) { b.disabled = true; await act('port_house_drop', { p_id: d.unsend }, refresh); b.disabled = false; }
   else if (d.homes) { V.homes = d.homes; show(true); }
   else if (d.month) { V.month = d.month; show(true); }
