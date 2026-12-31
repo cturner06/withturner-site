@@ -24,6 +24,8 @@ header .w{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center;justify-co
 .dark .brand{display:flex;gap:12px;align-items:center;color:#fff;text-decoration:none;font:800 25px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;min-height:44px}
 nav{display:flex;flex-wrap:wrap;gap:0 24px;font-weight:600;font-size:16px}nav a{padding:11px 0;text-decoration:none}.dark nav a:not(.login){color:#fff}
 .hero{position:relative;overflow:hidden;background:var(--mid);color:#fff}.street{position:absolute;inset:0;width:100%;height:100%}
+.street{transition:opacity 1.2s}.shots{position:absolute;inset:auto 0 0;height:440px;opacity:0;transition:opacity 1.2s}.shots img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s}.shots img.on{opacity:1}
+.shots::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--mid),rgba(23,65,62,0) 90px)}.photos .shots{opacity:1}.photos .street{opacity:0}
 .hero .w{position:relative;padding-block:64px 350px;display:grid;gap:20px;justify-items:start}
 h1{max-width:9em;font-weight:800;font-size:clamp(46px,7vw,88px);line-height:.98;letter-spacing:-.035em}
 .hero p.lead{font-size:20px;max-width:36em;color:#E4EDE9}
@@ -51,7 +53,7 @@ details{border-top:3px solid var(--act);padding-block:4px 14px}summary{cursor:po
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hp{position:absolute;left:-9999px}
 footer{background:#0B2221;color:#CFE0DA;font-size:15px}footer .w{padding-block:24px;display:grid;gap:4px}
 #note{font-weight:600}
-@media(max-width:860px){.calc,.two,.guides{grid-template-columns:minmax(0,1fr)}.two{gap:48px}.finder form{grid-template-columns:1fr 1fr}.finder .btn{grid-column:1/-1}.hero .w{padding-block:44px 250px}nav{gap:0 18px}}
+@media(max-width:860px){.calc,.two,.guides{grid-template-columns:minmax(0,1fr)}.two{gap:48px}.finder form{grid-template-columns:1fr 1fr}.finder .btn{grid-column:1/-1}.hero .w{padding-block:44px 250px}.shots{height:320px}nav{gap:0 18px}}
 @media(max-width:480px){.fields,.pair{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -70,6 +72,7 @@ footer{background:#0B2221;color:#CFE0DA;font-size:15px}footer .w{padding-block:2
 <path d="M1180 476 1272 396l92 80z" fill="#0B2221"/><path d="M1198 470h148v100h-148z" fill="#E3B872"/><path d="M1254 504h36v66h-36z" fill="#0E2B2A"/><path d="M1212 492h28v32h-28zM1304 492h28v32h-28z" fill="#FBE3B4"/>
 <rect y="570" width="1440" height="70" fill="#0B2221"/><path d="M0 604h1440" stroke="#4B6B66" stroke-width="3" stroke-dasharray="34 26"/>
 </svg>
+<div id="shots" class="shots" aria-hidden="true"></div>
 <div class="w"><h1>Find your home with Turner</h1>
 <p class="lead">Your key to home in Auburn, Opelika and East Alabama. Search homes, run the numbers, and call when you're ready.</p>
 <div id="search" class="finder">
@@ -114,6 +117,28 @@ footer{background:#0B2221;color:#CFE0DA;font-size:15px}footer .w{padding-block:2
 <script>
 {
 const $ = id => document.getElementById(id);
+
+// Rotating home photos at the top. To swap one, replace its file in image/ or edit this list.
+// The second value is how far down the photo to centre the view. If no photo loads, the drawn street stays.
+const SHOTS = [['image/home-1.jpg', '40%'], ['image/home-2.jpg', '50%'], ['image/home-3.jpg', '45%'], ['image/home-4.jpg', '50%']];
+const SHOT_SECONDS = 6;
+(async () => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const ready = [];
+  let at = 0;
+  for (const [src, y] of SHOTS) {
+    const img = new Image();
+    img.alt = ''; img.src = src; img.style.objectPosition = '50% ' + y;
+    try { await img.decode(); } catch { continue; }
+    $('shots').append(img); ready.push(img);
+    if (ready.length === 1) { img.className = 'on'; $('top').classList.add('photos'); }
+  }
+  if (ready.length < 2) return;
+  setInterval(() => {
+    if (still.matches || document.hidden) return;
+    ready[at].className = ''; at = (at + 1) % ready.length; ready[at].className = 'on';
+  }, SHOT_SECONDS * 1000);
+})();
 $('year').textContent = new Date().getFullYear();
 
 /* ---------- payment ---------- */
