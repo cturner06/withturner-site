@@ -166,7 +166,18 @@ async function chat() {
 }
 const onChat = () => D && !document.hidden && !!$('#log');
 setInterval(() => { if (onChat()) chat(); }, 15000);
-document.addEventListener('visibilitychange', () => { if (onChat()) chat(); });
+/* On any tab, look for a new answer once a minute and whenever they come back to the page. Only the number on Chat changes, so nothing they are typing is lost. */
+let looking = false;
+async function look() {
+  const t = token.get(); if (!D || !t || document.hidden || looking) return; looking = true;
+  try {
+    const d = await rpc('port_home', { p_token: t }); if (!D || token.get() !== t) return;
+    if (!d) { token.set(''); return gate('You have been signed out. Ask for a new link below.'); }
+    const moved = d.level !== D.level; D = d; if (onChat()) D.unread = 0; if (moved) { V.chat = null; show(); } else drawTabs();
+  } catch {} finally { looking = false; }
+}
+setInterval(look, 60000);
+document.addEventListener('visibilitychange', () => { if (onChat()) chat(); look(); });
 /* A house the client sent, laid out like a listing once Chris's MLS listings are switched on. */
 const pics = m => { const a = img(m.photo), n = Math.min(+m.photos || 1, 40); return !a ? [] : /-1\.jpg$/.test(a) ? Array.from({ length: n }, (_, i) => a.replace(/-1\.jpg$/, `-${i + 1}.jpg`)) : [a]; };
 const sentHome = h => {
