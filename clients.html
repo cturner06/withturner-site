@@ -62,6 +62,8 @@ input,select,textarea{font:400 16px/1.4 Figtree,system-ui,sans-serif;width:100%;
 .msg{max-width:84%;align-self:flex-start;background:var(--grey);border-radius:6px;padding:10px 14px;white-space:pre-line;overflow-wrap:anywhere}.msg.me{align-self:flex-end;background:#0E2B2A;color:#fff}.msg.me a{color:var(--gold-lt)}
 .msg small{display:block;font-size:13px;color:var(--soft);margin-top:4px}.msg.me small{color:#CFE0DA}.say{display:flex;gap:10px;align-items:flex-end}.any label{display:block;font-weight:600;margin-bottom:6px}.any form{max-width:620px}.any input{width:100%;min-width:0}.say textarea{min-height:52px;max-height:180px;resize:vertical}
 .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--gold-lt);color:#0E2B2A;font-size:13px;font-weight:700;text-align:center}
+.seg{position:fixed;inset:0;z-index:80}.tring{position:fixed;z-index:81;border-radius:8px;pointer-events:none;box-shadow:0 0 0 3px var(--gold),0 0 0 9999px rgba(8,26,25,.66)}
+.tbub{position:fixed;z-index:82;width:min(340px,calc(100vw - 16px));background:#fff;color:#0E2B2A;border-radius:6px;padding:14px 16px;display:grid;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.45)}.tbub p:nth-child(2){font-weight:600}.tbub .chips{justify-content:flex-end}
 .gate{display:grid;gap:18px;max-width:470px;padding-block:clamp(44px,9vw,96px)}.gate form{display:grid;gap:14px}
 footer{border-top:1px solid var(--line);font-size:14px;color:#45554F}footer .wrap{padding-block:22px;display:grid;gap:6px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0E2B2A;color:#fff;padding:12px 18px;border-radius:4px;max-width:90vw}
@@ -104,6 +106,7 @@ const toast = m => { const t = $('#toast'); t.textContent = m; t.hidden = false;
 
 /* ---------- sign-in ---------- */
 function gate(msg) {
+  endTour();
   D = null; V.chat = null; V.draft = V.any = ''; V.rent = {}; $('#tabs').hidden = $('#out').hidden = $('#mls').hidden = true; 
   $('#main').innerHTML = `<div class="wrap gate"><h1>Client sign-in</h1><p class="soft">Enter the email Chris has for you, and we'll send you a link. There is no password.</p>
     ${msg ? `<p class="err" role="alert">${esc(msg)}</p>` : ''}
@@ -152,8 +155,48 @@ const list = (a, none) => a.length ? `<ul class="homes">${a.map(card).join('')}<
 const evLi = e => `<li><time datetime="${esc(e.starts_at)}">${fmt(e.starts_at, { weekday: 'short', month: 'short', day: 'numeric' })}</time><div><span class="kind">${KIND[e.kind] || 'Event'}, ${fmt(e.starts_at, { hour: 'numeric', minute: '2-digit' })}</span><h3>${esc(e.title)}</h3>${e.place ? `<p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.place)}" target="_blank" rel="noopener">${esc(e.place)}</a></p>` : ''}${e.note ? `<p class="soft" style="white-space:pre-line">${esc(e.note)}</p>` : ''}</div></li>`;
 /* What each tab does, in the client's words. Open for someone new, folded away once they have a report. */
 const helps = () => D.level === 'invited' ? [['#chat', 'Chat', 'Message Chris. He gets it here, and you get an email when he answers.'], ['#homes', 'Homes', D.listings_on ? 'Search, save homes and keep the ones you send Chris in one list.' : `Look up homes and keep the ones you like in one list Chris can see.`], ['#calendar', 'Calendar', 'Showings, inspections and closing dates Chris sets with you.'], ['#resources', 'Resources', 'Guides and files Chris shares with you.']] : [];
-const howTo = () => { const li = helps().map(([h, n, t]) => `<li><div><h3><a href="${h}">${n}</a></h3><p class="soft">${t}</p></div></li>`).join('');
-  return `${li ? `<ul class="res">${li}</ul>` : ''}<p class="soft"${li ? ' style="margin-top:14px"' : ''}>To come back later, open withturner.com, tap Client login and enter your email. You'll get a fresh link each time. Questions? Call or text Chris at <a href="tel:+16784624969">678-462-4969</a>.</p>`; };
+const howTo = () => { const li = helps().map(([h, n, t]) => `<li><div><h3><a href="${h}">${n}</a></h3><p class="soft">${t}</p></div><button class="btn line" data-tour="${h.slice(1)}" aria-label="Show me ${n}">Show me</button></li>`).join('');
+  return `${D.reports.length ? `<p style="margin-bottom:14px"><button class="btn line" data-tour="home">Show me how to read my report</button></p>` : ''}${li ? `<ul class="res">${li}</ul>` : ''}<p class="soft"${li ? ' style="margin-top:14px"' : ''}>To come back later, open withturner.com, tap Client login and enter your email. You'll get a fresh link each time. Questions? Call or text Chris at <a href="tel:+16784624969">678-462-4969</a>.</p>`; };
+/* ---------- Show me: lights up one real item at a time and says what it is for. It never sends, saves or changes anything. Steps whose item is not on the page are skipped. ---------- */
+const showMe = k => `<p><button class="lnk" data-tour="${k}">Show me how this page works</button></p>`;
+const TOURS = {
+  home: [['.facts', 'How many homes are for sale in your area, the middle price, how many are new this month and how many dropped in price.'], ['#past summary', 'Earlier months stay here, so you can see how your area is changing. Tap one to open it.'], ['#tabs .wrap', 'The rest of your page is up here. Each tab has its own Show me.']],
+  chat: [['#log', 'Your messages with Chris show up here, newest at the bottom.'], ['#say-t', 'Type a question here. You can also paste a listing link or an address.'], ['#say .btn', 'Tap Send. Chris gets it here, and you get an email when he answers.'], ['#tabs [href="#homes"]', 'Any home you send in Chat goes on your list under Homes.']],
+  homes: [['#any-q', 'Type a city, ZIP code or address anywhere in Alabama.'], ['#any .chips', 'Pick a site to look on. It opens in a new window, and your page stays here.'], ['#bring-u', 'Found one you like? Copy its link, come back and paste it here.'], ['#bring .btn', 'Tap Add. Chris can see it right away.'], ['#sent', 'Homes you add are kept here. Tap Remove if you change your mind.'], ['#rent', 'Looking to rent? Pick a place, your highest rent and bedrooms, then tap Search rentals.'], ['#his', 'This is Chris\'s own home search. When you find a home there, copy its link and add it above.']],
+  calendar: [['.cal .mon', 'Use the arrows to move between months.'], ['.cal .grid', 'Gold days have something planned. Tap one to see it.'], ['#when', 'Showings, inspections and closing dates Chris sets with you are listed here. Tap a place to open it in Maps.']],
+  resources: [['#res', 'Guides and files from Chris show up here. Tap the button beside one to open it.']]
+};
+let T = null;
+const behind = on => $$('body > header, body > nav, body > main, body > footer').forEach(x => x.inert = on);
+function endTour() {
+  if (!T) return; const t = T; T = null; cancelAnimationFrame(t.raf); removeEventListener('keydown', t.key); t.els.forEach(x => x.remove());
+  behind(false); $(`[data-tour="${t.k}"]`)?.focus({ preventScroll: true });
+}
+function startTour(k) {
+  endTour(); if (!TOURS[k] || !D) return;
+  if (here() !== k) { history.pushState(null, '', '#' + k); show(); }
+  const seen = q => { const e = $(q), r = e?.getBoundingClientRect(); return r && r.width && r.height ? e : null; };
+  const steps = TOURS[k].filter(s => seen(s[0])); if (!steps.length) return;
+  const mk = (c, h = '') => { const d = document.createElement('div'); d.className = c; d.innerHTML = h; document.body.append(d); return d; };
+  const seg = mk('seg'), ring = mk('tring'), bub = mk('tbub', '<p class="small soft"></p><p aria-live="polite"></p><div class="chips"><button class="btn line">Close</button><button class="btn line">Back</button><button class="btn"></button></div>');
+  bub.setAttribute('role', 'dialog'); bub.setAttribute('aria-label', 'Show me');
+  const t = T = { k, i: 0, els: [seg, ring, bub] }, [end, back, next] = $$('button', bub), [count, say] = $$('p', bub);
+  const go = n => {
+    if (n >= steps.length) return endTour(); t.i = Math.max(0, n); const el = seen(steps[t.i][0]), last = t.i === steps.length - 1;
+    count.textContent = `Step ${t.i + 1} of ${steps.length}`; say.textContent = steps[t.i][1]; back.hidden = !t.i; end.hidden = last; next.textContent = last ? 'Done' : 'Next';
+    el?.scrollIntoView({ block: el.offsetHeight > innerHeight / 2 ? 'start' : 'center' }); next.focus({ preventScroll: true });
+  };
+  end.onclick = endTour; back.onclick = () => go(t.i - 1); next.onclick = () => go(t.i + 1);
+  t.key = e => { if (e.key === 'Escape') endTour(); }; addEventListener('keydown', t.key);
+  behind(true); go(0);
+  (function paint() {
+    if (T !== t) return; t.raf = requestAnimationFrame(paint); const el = seen(steps[t.i][0]); if (!el) return;
+    const r = el.getBoundingClientRect(), a = { l: Math.max(4, r.left - 6), t: Math.max(4, r.top - 6), r: Math.min(innerWidth - 4, r.right + 6), b: Math.min(innerHeight - 4, r.bottom + 6) }, h = bub.offsetHeight, w = bub.offsetWidth;
+    ring.style.cssText = `left:${a.l}px;top:${a.t}px;width:${Math.max(0, a.r - a.l)}px;height:${Math.max(0, a.b - a.t)}px`;
+    bub.style.top = (a.b + 12 + h < innerHeight - 8 ? a.b + 12 : a.t - 12 - h > 8 ? a.t - 12 - h : innerHeight - h - 8) + 'px';
+    bub.style.left = Math.min(Math.max(8, a.l), Math.max(8, innerWidth - w - 8)) + 'px';
+  })();
+}
 const coming = () => (D.events || []).filter(e => ymd(e.starts_at) >= ymd(Date.now()));
 
 /* ---------- chat ---------- */
@@ -215,12 +258,12 @@ const rentLi = h => `<li><div><h3>${money(h.price)} a month</h3><p>${esc(h.addre
 const rentBox = () => { const q = V.rent.q || {}, f = V.rent.found; return `<div class="any" id="rentals" style="margin-bottom:34px"><h2 style="margin-bottom:6px">Homes for rent</h2><p class="soft" style="margin-bottom:14px">Pick a place, and tap Ask Chris on any you like.</p>
   <form id="rent" class="box"><label class="full">City, ZIP code or county<input id="r-place" value="${esc(q.place ?? places()[0])}" placeholder="Auburn" maxlength="100" required></label><label>Highest rent<input id="r-max" inputmode="numeric" value="${q.max ? money(q.max) : ''}" placeholder="No maximum"></label><label>Bedrooms<select id="r-beds"><option value="">Any</option>${[1, 2, 3, 4, 5].map(n => `<option value="${n}" ${q.beds === n ? 'selected' : ''}>${n}+</option>`).join('')}</select></label><button class="btn">Search rentals</button></form>
   ${f ? `<div aria-live="polite" style="margin-top:18px"><p><b>${f.total} rental${f.total === 1 ? '' : 's'}</b> in ${esc(f.place)}</p>${f.homes.length ? `<ul class="res" style="margin-top:12px">${f.homes.map(rentLi).join('')}</ul>` : '<p class="soft">Nothing fits right now. Try a higher rent or fewer bedrooms.</p>'}<p class="small soft" style="margin-top:12px">${f.total > f.homes.length ? `Showing the ${f.homes.length} lowest prices. ` : ''}Checked ${fmt(f.at, { month: 'short', day: 'numeric' })}. Rentals from RentCast. Ask Chris if one is still open.</p></div>` : ''}</div>`; };
-const sentBox = () => { const a = D.sent.filter(h => h.mls), b = D.sent.filter(h => !h.mls); return `<div style="margin-bottom:34px"><h2 style="margin-bottom:12px">Homes you sent Chris</h2>${D.sent.length ? (a.length ? `<ul class="homes">${a.map(sentHome).join('')}</ul>` : '') + (b.length ? `<ul class="res"${a.length ? ' style="margin-top:22px"' : ''}>${b.map(sentLi).join('')}</ul>` : '') : '<p class="soft">Send an address or a listing link in <a href="#chat">Chat</a>, and it shows up here.</p>'}</div>${anyHome()}${D.rentals ? rentBox() : ''}`; };
+const sentBox = () => { const a = D.sent.filter(h => h.mls), b = D.sent.filter(h => !h.mls); return `<div id="sent" style="margin-bottom:34px"><h2 style="margin-bottom:12px">Homes you sent Chris</h2>${D.sent.length ? (a.length ? `<ul class="homes">${a.map(sentHome).join('')}</ul>` : '') + (b.length ? `<ul class="res"${a.length ? ' style="margin-top:22px"' : ''}>${b.map(sentLi).join('')}</ul>` : '') : '<p class="soft">Send an address or a listing link in <a href="#chat">Chat</a>, and it shows up here.</p>'}</div>${anyHome()}${D.rentals ? rentBox() : ''}`; };
 
 /* ---------- pages ---------- */
 const PAGES = {
   chat() {
-    return `<section class="wrap sec"><div class="head"><h1>Chat with Chris</h1><p class="soft">Found a home you like? Send the address or the listing link. It goes on your Homes list.</p></div><div class="chat"><div class="log" id="log" role="log" aria-live="polite" tabindex="0" aria-label="Messages">${bubbles()}</div><form class="say" id="say"><textarea id="say-t" rows="1" maxlength="2000" aria-label="Your message" placeholder="Type a message" required>${esc(V.draft)}</textarea><button class="btn">Send</button></form></div></section>`;
+    return `<section class="wrap sec"><div class="head"><h1>Chat with Chris</h1>${showMe('chat')}<p class="soft">Found a home you like? Send the address or the listing link. It goes on your Homes list.</p></div><div class="chat"><div class="log" id="log" role="log" aria-live="polite" tabindex="0" aria-label="Messages">${bubbles()}</div><form class="say" id="say"><textarea id="say-t" rows="1" maxlength="2000" aria-label="Your message" placeholder="Type a message" required>${esc(V.draft)}</textarea><button class="btn">Send</button></form></div></section>`;
   },
   home() {
     const nx = coming()[0], first = D.name.trim().split(/\s+/)[0], moved = (D.saved || []).filter(h => h.price < h.then || h.status !== 'Active');
@@ -231,11 +274,11 @@ const PAGES = {
     ${moved.length ? `<section class="wrap sec"><div class="head"><h2>Changes on homes you saved</h2></div>${list(moved, '')}</section>` : ''}
     <section class="wrap sec"><div class="head"><h2>Your area${now.length > 1 ? 's' : ''}${latest ? ' in ' + monthName(latest) : ''}</h2></div>
       ${now.length ? `<div class="stack">${now.map(r => `<div>${now.length > 1 || D.areas.length > 1 || r.asked?.length ? `<h3 style="margin-bottom:10px">${esc(r.area)}</h3>` : ''}${report(r)}</div>`).join('')}</div>` : `<p class="soft">${D.areas.length ? 'Your first monthly report will show up here.' : 'Tell Chris which city, ZIP code or county you are watching, and your monthly report will show up here.'}</p>`}
-      ${past.length ? `<div style="margin-top:30px"><h3 style="margin-bottom:12px">Past months</h3>${past.map(r => `<details><summary>${monthName(r.month)}, ${esc(r.area)}</summary><div>${report(r)}</div></details>`).join('')}</div>` : ''}</section>
+      ${past.length ? `<div id="past" style="margin-top:30px"><h3 style="margin-bottom:12px">Past months</h3>${past.map(r => `<details><summary>${monthName(r.month)}, ${esc(r.area)}</summary><div>${report(r)}</div></details>`).join('')}</div>` : ''}</section>
     <section class="wrap sec">${D.reports.length ? `<details><summary>How your page works</summary><div>${howTo()}</div></details>` : `<div class="head"><h2>How your page works</h2></div>${howTo()}`}</section>`;
   },
   homes() {
-    if (!D.listings_on) return `<section class="wrap sec"><div class="head"><h1>Homes</h1></div>${sentBox()}<div class="stack">${his()}</div></section>`;
+    if (!D.listings_on) return `<section class="wrap sec"><div class="head"><h1>Homes</h1>${showMe('homes')}</div>${sentBox()}<div class="stack" id="his">${his()}</div></section>`;
     const ms = D.months, m = ms.find(x => x.month === V.month) || ms[0], q = V.q;
     const opt = (a, v, any) => `<option value="">${any}</option>` + a.map(n => `<option value="${n}" ${String(n) === String(v ?? '') ? 'selected' : ''}>${n > 99 ? money(n) : n + '+'}</option>`).join('');
     const pmin = 'price_min' in q ? q.price_min : D.price?.min, pmax = 'price_max' in q ? q.price_max : D.price?.max;
@@ -249,7 +292,7 @@ const PAGES = {
           <label class="half">Home type<select id="q-type"><option value="">Any</option>${['House', 'Townhouse', 'Condo', 'Mobile home', 'Land'].map(t => `<option ${q.types?.[0] === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label><button class="btn half">Search</button></form>
         ${V.found ? `<div class="chips" style="align-items:center;justify-content:space-between"><p><b>${V.found.total} home${V.found.total === 1 ? '' : 's'}</b> on the market now</p><button class="btn line" id="keep">Keep this search</button></div>${list(V.found.homes, 'Nothing fits right now. Keep the search, and matches will show up as they are listed.')}${V.found.homes.length < V.found.total ? '<p><button class="btn line" id="more">Show more</button></p>' : ''}` : ''}
         ${D.searches.length ? `<div><h3>Searches you keep</h3><ul class="kept">${D.searches.map(s => `<li><span>${esc(words(s))}</span><button class="lnk" data-drop="${esc(s.id)}" aria-label="Remove search ${esc(words(s))}">Remove</button></li>`).join('')}</ul></div>` : ''}</div>`;
-    return `<section class="wrap sec"><div class="head"><h1>Homes</h1></div>${sentBox()}<div class="chips" style="margin-bottom:22px">${[['months', 'By month'], ['saved', `Saved (${D.saved.length})`], ['search', 'Search']].map(([k, n]) => `<button class="chip" data-homes="${k}" aria-pressed="${V.homes === k}">${n}</button>`).join('')}</div>${body}</section>`;
+    return `<section class="wrap sec"><div class="head"><h1>Homes</h1>${showMe('homes')}</div>${sentBox()}<div class="chips" style="margin-bottom:22px">${[['months', 'By month'], ['saved', `Saved (${D.saved.length})`], ['search', 'Search']].map(([k, n]) => `<button class="chip" data-homes="${k}" aria-pressed="${V.homes === k}">${n}</button>`).join('')}</div>${body}</section>`;
   },
   calendar() {
     const nx = coming(), today = ymd(Date.now()), cal = V.cal || (nx[0] ? ymd(nx[0].starts_at) : today).slice(0, 7), [y, m] = cal.split('-').map(Number);
@@ -259,13 +302,13 @@ const PAGES = {
       const k = `${cal}-${String(i + 1).padStart(2, '0')}`, e = by[k], now = k === today ? 'now' : '';
       return e ? `<button class="c on ${now}" data-day="${k}" aria-pressed="${V.day === k}" aria-label="${monthName(cal + '-01').split(' ')[0]} ${i + 1}, ${e.length} event${e.length > 1 ? 's' : ''}">${i + 1}</button>` : `<span class="c ${now}">${i + 1}</span>`; }).join('');
     const ev = V.day ? by[V.day] || [] : nx;
-    return `<section class="wrap sec"><div class="head"><h1>Calendar</h1></div><div class="cal"><div><div class="mon"><button class="btn line" data-mon="-1" aria-label="Earlier month">‹</button><h2 aria-live="polite">${monthName(cal + '-01')}</h2><button class="btn line" data-mon="1" aria-label="Later month">›</button></div><div class="grid">${cells}</div></div>
-      <div><div class="mon"><h2>${V.day ? fmt(V.day + 'T18:00:00Z', { month: 'long', day: 'numeric' }) : 'Coming up'}</h2>${V.day ? '<button class="lnk" id="allday">Show all</button>' : ''}</div>${ev.length ? `<ul class="ev">${ev.map(evLi).join('')}</ul>` : '<p class="soft">Nothing on the calendar yet.</p>'}<p class="small soft" style="margin-top:12px">Times are Central.</p></div></div></section>`;
+    return `<section class="wrap sec"><div class="head"><h1>Calendar</h1>${showMe('calendar')}</div><div class="cal"><div><div class="mon"><button class="btn line" data-mon="-1" aria-label="Earlier month">‹</button><h2 aria-live="polite">${monthName(cal + '-01')}</h2><button class="btn line" data-mon="1" aria-label="Later month">›</button></div><div class="grid">${cells}</div></div>
+      <div id="when"><div class="mon"><h2>${V.day ? fmt(V.day + 'T18:00:00Z', { month: 'long', day: 'numeric' }) : 'Coming up'}</h2>${V.day ? '<button class="lnk" id="allday">Show all</button>' : ''}</div>${ev.length ? `<ul class="ev">${ev.map(evLi).join('')}</ul>` : '<p class="soft">Nothing on the calendar yet.</p>'}<p class="small soft" style="margin-top:12px">Times are Central.</p></div></div></section>`;
   },
   resources() {
     const row = r => `<li><div><h3>${esc(r.title)}</h3>${r.note ? `<p class="soft" style="white-space:pre-line">${esc(r.note)}</p>` : ''}</div>${r.file ? `<button class="btn line" data-file="${esc(r.id)}">Open file</button>` : web(r.url) ? `<a class="btn line" href="${esc(web(r.url))}" target="_blank" rel="noopener">Open link</a>` : ''}</li>`;
     const mine = D.resources.filter(r => r.mine), all = D.resources.filter(r => !r.mine);
-    return `<section class="wrap sec"><div class="head"><h1>Resources</h1></div><div class="stack" style="gap:34px">${mine.length ? `<div><h2 style="margin-bottom:14px">For you</h2><ul class="res">${mine.map(row).join('')}</ul></div>` : ''}${all.length ? `<div><h2 style="margin-bottom:14px">For every client</h2><ul class="res">${all.map(row).join('')}</ul></div>` : ''}${D.resources.length ? '' : '<p class="soft">Chris will share guides and documents here.</p>'}</div></section>`;
+    return `<section class="wrap sec"><div class="head"><h1>Resources</h1>${showMe('resources')}</div><div class="stack" id="res" style="gap:34px">${mine.length ? `<div><h2 style="margin-bottom:14px">For you</h2><ul class="res">${mine.map(row).join('')}</ul></div>` : ''}${all.length ? `<div><h2 style="margin-bottom:14px">For every client</h2><ul class="res">${all.map(row).join('')}</ul></div>` : ''}${D.resources.length ? '' : '<p class="soft">Chris will share guides and documents here.</p>'}</div></section>`;
   }
 };
 const tabs = () => D.level === 'invited' ? [['home', 'Home'], ['chat', 'Chat'], ['homes', 'Homes'], ['calendar', 'Calendar'], ['resources', 'Resources']] : [['home', 'Home']];
@@ -275,7 +318,7 @@ function drawTabs() {
   $('#tabs .wrap').innerHTML = tabs().map(([k, n]) => `<a href="#${k}" ${k === at ? 'aria-current="page"' : ''}>${n}${k === 'chat' && D.unread ? `<span class="n" aria-label="${D.unread} new">${D.unread}</span>` : ''}</a>`).join('');
 }
 function show(keep) {
-  if (!D) return;
+  if (!D) return; endTour();
   drawTabs(); $('#main').innerHTML = PAGES[here()](); if (!keep) scrollTo(0, 0);
   if ($('#log')) { $('#log').scrollTop = $('#log').scrollHeight; chat(); }
 }
@@ -312,7 +355,8 @@ $('#main').addEventListener('submit', async e => {
 });
 $('#main').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if ('save' in d) { b.disabled = true; await act('port_save', { p_listing: d.save, p_on: !!d.on }, refresh); b.disabled = false; }
+  if (d.tour) startTour(d.tour);
+  else if ('save' in d) { b.disabled = true; await act('port_save', { p_listing: d.save, p_on: !!d.on }, refresh); b.disabled = false; }
   else if (d.askrent) { V.draft = [V.draft.trim(), `Is this rental still open? ${d.askrent}`].filter(Boolean).join('\n'); location.hash = '#chat'; }
   else if (d.unsend) { b.disabled = true; await act('port_house_drop', { p_id: d.unsend }, refresh); b.disabled = false; }
   else if (d.homes) { V.homes = d.homes; show(true); }
